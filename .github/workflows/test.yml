@@ -23,6 +23,8 @@ jobs:
       - run: docker compose up --build -d --wait api worker indexer
       - run: docker compose exec -T api python < scripts/smoke_backend.py
       - if: failure()
-        run: docker compose logs --tail=100 api worker init solr
+        run: |
+          docker compose ps -a
+          docker compose logs --tail=150 api worker indexer init postgres solr seaweed
       - if: always()
         run: docker compose down -v

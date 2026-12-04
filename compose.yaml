@@ -45,7 +45,18 @@ services:
     restart: unless-stopped
   seaweed:
     image: chrislusf/seaweedfs:4.56
-    command: [server, -dir=/data, -ip=seaweed, -ip.bind=0.0.0.0, -s3, -s3.config=/etc/seaweed/s3.json, -volume.max=8]
+    # The upstream entrypoint drops to the seaweed user. Keep the host secret
+    # private, then provide a private container copy owned by that runtime user.
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        cp /etc/seaweed/s3.json /tmp/otm-s3.json
+        chown seaweed:seaweed /tmp/otm-s3.json
+        chmod 0600 /tmp/otm-s3.json
+        exec /entrypoint.sh "$$@"
+      - --
+    command: [server, -dir=/data, -ip=seaweed, -ip.bind=0.0.0.0, -s3, -s3.config=/tmp/otm-s3.json, -volume.max=8]
     volumes:
       - seaweed:/data
       - ./deploy/secrets/s3.json:/etc/seaweed/s3.json:ro
