@@ -1,0 +1,114 @@
+{
+  "observed_at": "2026-12-04T06:10:01.604505+00:00",
+  "scope": "Real public archive requests through stateless FastAPI routes. Not a production SLA or relevance benchmark.",
+  "transport": "curl bridge",
+  "persistent_capture_storage": false,
+  "search": {
+    "http_status": 200,
+    "hits": 1,
+    "partial": true,
+    "provider_status": [
+      {
+        "provider": "arquivo",
+        "status": "unavailable",
+        "error": "archive_http_error",
+        "http_status": 503
+      },
+      {
+        "provider": "arquivo",
+        "status": "unavailable",
+        "error": "provider_cooldown",
+        "http_status": null
+      },
+      {
+        "provider": "arquivo",
+        "status": "unavailable",
+        "error": "provider_cooldown",
+        "http_status": null
+      },
+      {
+        "provider": "arquivo",
+        "status": "unavailable",
+        "error": "provider_cooldown",
+        "http_status": null
+      },
+      {
+        "provider": "arquivo",
+        "status": "unavailable",
+        "error": "provider_cooldown",
+        "http_status": null
+      }
+    ]
+  },
+  "replays": [
+    {
+      "http_status": 503,
+      "error": {
+        "error": "provider_cooldown",
+        "upstream_status": null
+      },
+      "captured_at": null,
+      "content_sha256": null,
+      "pinned_fetch_and_cutoff_valid": false
+    }
+  ],
+  "combined_url_fetch": {
+    "http_status": 200,
+    "provider": "wayback",
+    "captured_at": "2019-06-18T23:50:07.000000Z",
+    "resolution": {
+      "pinned": false,
+      "selection": "latest_verified_within_bounded_lookup",
+      "exhaustive": false,
+      "providers": [
+        {
+          "provider": "arquivo",
+          "status": "unavailable",
+          "error": "provider_cooldown",
+          "http_status": null
+        },
+        {
+          "provider": "wayback",
+          "status": "ok",
+          "candidates": 3,
+          "rejected_candidates": []
+        },
+        {
+          "provider": "commoncrawl",
+          "status": "unavailable",
+          "error": "archive_network_error",
+          "http_status": null
+        }
+      ],
+      "replay_failures": [],
+      "commoncrawl_collections_limit": 3
+    }
+  },
+  "upstream_requests": [
+    {
+      "host": "arquivo.pt",
+      "path_kind": "index"
+    },
+    {
+      "host": "arquivo.pt",
+      "path_kind": "replay"
+    },
+    {
+      "host": "arquivo.pt",
+      "path_kind": "replay"
+    },
+    {
+      "host": "index.commoncrawl.org",
+      "path_kind": "index"
+    },
+    {
+      "host": "web.archive.org",
+      "path_kind": "index"
+    },
+    {
+      "host": "web.archive.org",
+      "path_kind": "replay"
+    }
+  ],
+  "status": "failed"
+}

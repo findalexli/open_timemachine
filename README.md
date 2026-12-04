@@ -1,10 +1,21 @@
 # open_timemachine
 
-A hostable historical web search and fetch service assembled from **Apache Solr/Lucene, PostgreSQL, SeaweedFS/S3 and warcio**. Common Crawl supplies historical WARC captures. The application implements temporal version selection, archive provenance, API access and ingestion/index delivery.
+A historical web search and fetch API. **Hosted archive mode** uses Arquivo.pt, Wayback and Common Crawl directly, with no local capture storage, database, search cluster or ingestion pipeline. It exposes `/search` and `/fetch` and verifies the timestamps and bytes of returned captures.
 
-The production-service path is `open_timemachine.service`, not the earlier SQLite reference CLI. It is under active integration testing. **No claim of production readiness or coverage of most of the internet is made.** Current coverage is measured by `/coverage`; installing software does not install a web corpus.
+## Run with hosted archives
 
-## Run the stack
+```bash
+export API_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+docker compose -f compose.hosted.yaml up --build -d --wait
+```
+
+The API listens on `127.0.0.1:18001`. [Hosted mode documentation](docs/hosted-archives.md) covers the request interface, signed citation replay, provider limits and deployment. Arquivo.pt supplies keyword search; all three archives supply URL resolution. This is not a full-text index of all three corpora, and hosted rankings are not frozen historical rankings.
+
+[Live validation](benchmarks/hosted-archives-retry-validation.json) exercised keyword search, hash-checked citation replay and combined URL resolution. Arquivo and Wayback responded; Common Crawl was unreachable from that test environment. The [running HTTP service](benchmarks/hosted-http-validation.json) also passed search and citation replay. Earlier upstream failures remain recorded in the [validation notes](docs/hosted-archives.md#reproduce-live-validation).
+
+The optional full backend below owns its corpus using **Apache Solr/Lucene, PostgreSQL, SeaweedFS/S3 and warcio**. Its service path is `open_timemachine.service`; the hosted service is `open_timemachine.hosted_service`. Neither mode establishes production availability or coverage of most of the internet merely by being installed.
+
+## Optional: run your own corpus
 
 Requires Docker Engine with Compose v2. Generate private credentials, build the services, then start the API, workers and their dependencies:
 

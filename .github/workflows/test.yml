@@ -1,6 +1,18 @@
 name: tests
 on: [push, pull_request]
 jobs:
+  hosted:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/configure_deployment.py
+      - run: docker compose -f compose.hosted.yaml up --build -d --wait
+      - run: docker compose -f compose.hosted.yaml exec -T api python < scripts/smoke_hosted.py
+      - if: failure()
+        run: docker compose -f compose.hosted.yaml logs --tail=100
+      - if: always()
+        run: docker compose -f compose.hosted.yaml down
   test:
     runs-on: ubuntu-latest
     strategy:

@@ -1,0 +1,41 @@
+{
+  "observed_at": "2026-12-04T06:18:01.033495+00:00",
+  "scope": "Actual localhost Uvicorn HTTP API using hosted public archives; no page payloads saved. Not a coverage or relevance benchmark.",
+  "transport": "system curl from service via ARCHIVE_CURL",
+  "coverage": {
+    "mode": "hosted",
+    "local_captures": 0,
+    "persistent_capture_storage": false,
+    "keyword_search": [
+      "arquivo"
+    ],
+    "url_resolution": [
+      "arquivo",
+      "wayback",
+      "commoncrawl"
+    ],
+    "exhaustive": false,
+    "upstream_coverage": "provider dependent; not locally counted"
+  },
+  "search": {
+    "http_status": 200,
+    "hits": 1,
+    "partial": false,
+    "providers": [
+      {
+        "provider": "arquivo",
+        "status": "ok",
+        "candidates": 3
+      }
+    ]
+  },
+  "replays": [
+    {
+      "http_status": 200,
+      "source": "arquivo",
+      "captured_at": "2016-05-16T03:55:24.000000Z",
+      "hash_matches": true
+    }
+  ],
+  "status": "passed"
+}
