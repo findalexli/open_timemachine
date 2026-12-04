@@ -1,0 +1,30 @@
+{
+  "format": "open-timemachine-deployment-validation-v1",
+  "status": "passed",
+  "environment": "GitHub Actions ubuntu-latest runner with Docker Engine and Compose",
+  "commit": "5e7c72cefb1c3b79df82f0d8bb754dd7f5699389",
+  "run_id": 47272736724,
+  "run_url": "https://github.com/findalexli/open_timemachine/actions/runs/47272736724",
+  "stack_job_url": "https://github.com/findalexli/open_timemachine/actions/runs/47272736724/job/144839013632",
+  "python_test_and_lint_versions": ["3.11", "3.12", "3.13"],
+  "compose": {
+    "build_and_start": "passed",
+    "command": "docker compose up --build -d --wait api worker indexer",
+    "services": ["postgres", "solr", "seaweed", "init", "api", "worker", "indexer"],
+    "cleanup": "passed"
+  },
+  "smoke_test": {
+    "script": "scripts/smoke_backend.py",
+    "observed_at": "2026-12-04T05:18:08.6917289Z",
+    "storage": "passed",
+    "temporal_backfill": "passed",
+    "index": "passed",
+    "http_auth_fetch": "passed"
+  },
+  "limitations": [
+    "The Docker stack ran in CI; Docker was unavailable in the local workspace.",
+    "The smoke test inserts synthetic captures into a fresh single-host stack.",
+    "This run did not test high availability, production traffic, external TLS ingress, disaster recovery, or broad historical-web coverage.",
+    "This is deployment verification, not a retrieval-quality benchmark or a comparison with commercial providers."
+  ]
+}

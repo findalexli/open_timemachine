@@ -19,10 +19,11 @@ The API is bound to `127.0.0.1:18000`. Storage and search ports are not publishe
 # Set API_KEY from your private environment; do not put it into source control.
 curl http://localhost:18000/search -H "X-API-Key: $API_KEY" \
   -H 'Content-Type: application/json' \
-  -d '{"query":"central bank rates","as_of":"2025-11-01T00:00:00Z","k":5}'
+  -d '{"query":"software","as_of":"2025-12-01T00:00:00Z","k":5}'
+# Replace the example URL with a URL returned by search.
 curl http://localhost:18000/fetch -H "X-API-Key: $API_KEY" \
   -H 'Content-Type: application/json' \
-  -d '{"url":"https://example.org/article","as_of":"2025-11-01T00:00:00Z"}'
+  -d '{"url":"https://example.org/article","as_of":"2025-12-01T00:00:00Z"}'
 ```
 
 Search and fetch use the latest available capture at or before the cutoff. Missing captures return 404; fetching never silently falls back to today's site. Date-only inputs mean midnight UTC. Search selects validity intervals before matching, and validates results against PostgreSQL to suppress stale versions during index lag.
@@ -67,7 +68,11 @@ uv run pytest -q
 uv run ruff check .
 ```
 
-For environments without Docker, `scripts/integration_stack.sh` installs isolated native test services under ignored `data/runtime/`; see [integration environment](docs/integration-environment.md). It is a testing facility, not a production supervisor. CI also builds the Compose stack and tests real storage, backfills, indexing and authenticated HTTP fetch.
+For environments without Docker, `scripts/integration_stack.sh` installs isolated native test services under ignored `data/runtime/`; see [integration environment](docs/integration-environment.md). It is a testing facility, not a production supervisor. The Compose stack was built and started in [GitHub Actions](https://github.com/findalexli/open_timemachine/actions/runs/47272736724), where storage, temporal backfill, indexing and authenticated HTTP fetch checks passed. Docker was unavailable locally.
+
+Recorded evidence: [deployment validation](benchmarks/deployment-validation.json) and [clean-corpus validation](benchmarks/clean-corpus-validation.json). These reports state their scope and limitations; they do not establish production readiness or competitive retrieval quality.
+
+The clean validation corpus contains 22,464 indexed pages from one 929 MB Common Crawl shard: 70,297 WARC records processed, 47,176 skipped and 657 rejected. An intentionally killed worker resumed from checkpoint 5,800 and reached the end. A separate [1,000-request load check](benchmarks/load-validation.json) passed during ingestion; 186 local tests passed, including real PostgreSQL/Solr/S3 integration. Archive page bytes are not distributed with this repository.
 
 Source is Apache-2.0. External OSS services and archived content retain their own licenses; no archive-content redistribution rights are implied.
 

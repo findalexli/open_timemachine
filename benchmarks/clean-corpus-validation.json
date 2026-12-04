@@ -1,0 +1,425 @@
+{
+  "format": "open-timemachine-corpus-validation-v1",
+  "status": "passed_complete_with_rejections",
+  "observed_at": "2026-12-04T05:22:49.485548+00:00",
+  "read_only": true,
+  "extractor": "open_timemachine-html-v3-explicit-web-encoding",
+  "limitations": [
+    "Operational consistency checks are not a relevance benchmark or competitor comparison.",
+    "API calls are separate observations; a growing corpus is explicitly marked incomplete.",
+    "Only retained rejection samples can be classified; omitted errors are not assumed conflict-free."
+  ],
+  "coverage_before": {
+    "captures": 22464,
+    "urls": 22464,
+    "oldest_capture_us": 1762459674000000,
+    "newest_capture_us": 1762470404000000,
+    "pending_index_urls": 0,
+    "oldest_pending_index_at": null,
+    "by_source": [
+      {
+        "source": "commoncrawl_warc",
+        "captures": 22464
+      }
+    ],
+    "engine": "solr-interval-bm25-title3-v1",
+    "ranking_warning": "Solr BM25 uses shared corpus statistics, including later captures. Content is cutoff-validated; rankings are not certified free of future corpus influence or reproducible across index updates."
+  },
+  "metadata": {
+    "capture_count": 22464,
+    "capture_ids_sha256": "3f8be97cbe1dce15fda11bd546808b32fe94716864019ae3ae0f933f4c79eca7",
+    "extractor_versions": [
+      {
+        "extractor": "open_timemachine-html-v3-explicit-web-encoding",
+        "captures": 22464
+      }
+    ],
+    "interval_violations": 0,
+    "duplicate_url_timestamp_keys": 0,
+    "jobs": [
+      {
+        "id": "d44be771-6e12-4675-bcaa-6c44041bc1aa",
+        "state": "failed",
+        "phase": "failed",
+        "attempts": 2,
+        "archive_complete": true,
+        "completed_record": 70297,
+        "counts": {
+          "imported": 22464,
+          "skipped": 47176,
+          "rejected": 657
+        },
+        "counts_sum_matches_completed_record": true,
+        "retained_error_samples": 100,
+        "conflicts_in_retained_error_samples": 0,
+        "error_samples_cover_all_rejections": false,
+        "raw_archive_sha256": "33e2e1994f156200aebd3f05873b2b54ed0563d322c9161a71fb0864bca0b84f"
+      }
+    ]
+  },
+  "api_sample_checks": [
+    {
+      "capture_id": "0000b87208607fbda5a338040463ed1619d265a2e1d5d883f2af98b753e71f51",
+      "exact_fetch": true,
+      "before_cutoff_denied": true,
+      "search_checked": true,
+      "query_sha256": "67289be41e855871ba22882bda8b3dabf48690d6ee32a6d24e95d8e69e3c3e50",
+      "as_of": "2025-11-06T21:39:31.000000Z",
+      "target_capture_returned": true,
+      "index_lag": false,
+      "truncated": false,
+      "returned_captures": [
+        {
+          "capture_id": "0000b87208607fbda5a338040463ed1619d265a2e1d5d883f2af98b753e71f51",
+          "consistent": true,
+          "text_sha256": "eecd6fa1239ef1195ade84d8a9aed716502c4f2d90d17afb123b1b854157d0a5"
+        },
+        {
+          "capture_id": "3bbac362598795ae52b1c056c6b8922b1d4e403b04915a80a9875158d9013c53",
+          "consistent": true,
+          "text_sha256": "08267a51480b61885070bc840e2cd9633a7d5f6fd1d711f06727982a85a53d7d"
+        },
+        {
+          "capture_id": "17ac1d806ee50648a1101e61c22466bca11720f988a05ba1ac1e0fd67cac3f9b",
+          "consistent": true,
+          "text_sha256": "77cf863379e31c3553aa5e15591c9dcfe0209af0d7d37adc1517d7308e162a14"
+        },
+        {
+          "capture_id": "323155013d950e87c709e9dfd744344aea1d691f9c396ae704b6120c94bcf8bc",
+          "consistent": true,
+          "text_sha256": "b514ba5f2c7494906ff6805b33e1a4eacd68d458193b08f01b1ad545efb0514f"
+        },
+        {
+          "capture_id": "9ecfd99aa5074a34698679da0520a98deffba9ce513c7c41dc2821d9532d9cda",
+          "consistent": true,
+          "text_sha256": "7a702d71d11451bca82451d864c7ce119481f1342cbfde9447952c9518e97169"
+        }
+      ]
+    },
+    {
+      "capture_id": "0001972790bb37bd9f98c8dc38727341c02a7d635c280b96f8d01baaad3fa2a0",
+      "exact_fetch": true,
+      "before_cutoff_denied": true,
+      "search_checked": true,
+      "query_sha256": "dee3a4bdb40ce4c0ef0b561ed9b61009acda84badb974a52e455c7d975f24026",
+      "as_of": "2025-11-06T21:26:47.000000Z",
+      "target_capture_returned": true,
+      "index_lag": false,
+      "truncated": false,
+      "returned_captures": [
+        {
+          "capture_id": "0001972790bb37bd9f98c8dc38727341c02a7d635c280b96f8d01baaad3fa2a0",
+          "consistent": true,
+          "text_sha256": "102475391be09c5542a95cfa02562c16e0100856a1093ae13e7719deaf36391c"
+        },
+        {
+          "capture_id": "2366c113d5ccda075c9738b868cb08cc680dc3772f2e832046258cd501664efb",
+          "consistent": true,
+          "text_sha256": "5e56e078d1d50db7f083d073510433584f5996ed75497431ef27b17a357de3c4"
+        },
+        {
+          "capture_id": "9880a14c3c42db16eb25af63a7a98e8e0204f08531d199a0af9668cee5a6d7fc",
+          "consistent": true,
+          "text_sha256": "e6bd27eb41dd07c375b0ffd816127d55027169a78d7d1284450743bbdb722440"
+        },
+        {
+          "capture_id": "40d5f84dcfc994344d175004fdcaf5721788f2d2b101228cc23f4d53865ca6b9",
+          "consistent": true,
+          "text_sha256": "32b2a996a56556dd641bec2cb38e23107b8601c3a1d9a9fb7f1e860c270515e0"
+        },
+        {
+          "capture_id": "826b1d6a32588ed96a121687636707f589976fdb520402bec4440f5b53f41abe",
+          "consistent": true,
+          "text_sha256": "a35d9e4f4f6f904ffc20dd742d078b6a1aeac39c6e5fa4578f7d15ed134eac2b"
+        }
+      ]
+    },
+    {
+      "capture_id": "0004dc3a41d38fd3e48dd4b4930972b73849ae9d5a6726f045113e4a484411c0",
+      "exact_fetch": true,
+      "before_cutoff_denied": true,
+      "search_checked": true,
+      "query_sha256": "8541a026aa6100f49425272e9303e08ea7639ff8ce1aa14f8e4c37812a51ac71",
+      "as_of": "2025-11-06T20:58:50.000000Z",
+      "target_capture_returned": true,
+      "index_lag": false,
+      "truncated": false,
+      "returned_captures": [
+        {
+          "capture_id": "0004dc3a41d38fd3e48dd4b4930972b73849ae9d5a6726f045113e4a484411c0",
+          "consistent": true,
+          "text_sha256": "d565dae0a6f02429b0ed7ceb8a860a7f15b1ba4d8c69912a92da0f6ae3a61163"
+        },
+        {
+          "capture_id": "6f0aec3e9826c9ecf007e19ffff286b326a9ce9d4b86713af93378fa61512417",
+          "consistent": true,
+          "text_sha256": "70202cb6ca501f9fb5fd5b8a84699434c3522c4dcd03f17adc8825ceb40ce821"
+        },
+        {
+          "capture_id": "ccb194de554acc4c2819e4da3c12bfcb8dcf338178f807fb81e5e2ca465aea80",
+          "consistent": true,
+          "text_sha256": "47e40b3d1ae433e8332d640ec856dabd9ea67dc6946ebd39ba793cea2b4bf59a"
+        },
+        {
+          "capture_id": "d1ed54bc54bf271177eb70b7b4e72a8fbbc718b5e9823781ac8887b0a7d5e2f5",
+          "consistent": true,
+          "text_sha256": "ec0dc101622f077de1c770fe1ceba6cecb163b79a905ba5ef7fb5677ea7f723a"
+        },
+        {
+          "capture_id": "5f1b6b6479ccac8e3af507a00bca4f3aab90d950b9c64552a269c85eeb919d57",
+          "consistent": true,
+          "text_sha256": "ec0f4a18ed9f40843d68c9cceebc391dcb7b54b54684a094d348320fe6f803fd"
+        }
+      ]
+    },
+    {
+      "capture_id": "00056667e8792d8d2e06d95839288a1663f97adff85b204846839ba4301d6c1c",
+      "exact_fetch": true,
+      "before_cutoff_denied": true,
+      "search_checked": true,
+      "query_sha256": "e57987dddf6fa04d32ad19618bcc1aff2031aa4cb257a20ac9383f51fc524422",
+      "as_of": "2025-11-06T21:42:09.000000Z",
+      "target_capture_returned": true,
+      "index_lag": false,
+      "truncated": false,
+      "returned_captures": [
+        {
+          "capture_id": "00056667e8792d8d2e06d95839288a1663f97adff85b204846839ba4301d6c1c",
+          "consistent": true,
+          "text_sha256": "9638d9f8932d620686a44f0f3b88fb232389d873355d132aa0a26a8e37415ce4"
+        },
+        {
+          "capture_id": "bd1206a46383df8bc57efa4f5a215e07b9a284ca7f6ebe75f64f51b7ae642b4c",
+          "consistent": true,
+          "text_sha256": "192cc39bb17e3cce443dfb2f48c00124f2d47d9837f7caadb49819e3ed7d90f8"
+        },
+        {
+          "capture_id": "8d05efb6b6b840d07fb6500a09e9d212a6a51002900bef9c3221048e8a4b5c34",
+          "consistent": true,
+          "text_sha256": "025b05dbd44c720c294e41e83c34b2269ffd03c4e7279c2c061a1ae70821266b"
+        },
+        {
+          "capture_id": "41cd76f9acad5bfc87a65bdc243a9de2f7355fa797a2f1c6e8bba57a0f495672",
+          "consistent": true,
+          "text_sha256": "c2c82e3fc3691d9f958a9e9f735010b3bbfd19b01f4540a6f2dfeba8bf30f99f"
+        },
+        {
+          "capture_id": "18804fd89595803d5ebd8a365c6a041001a7c02824190ee3df467db3271fb831",
+          "consistent": true,
+          "text_sha256": "329d4e33c6673759b3b382c7f5ba7b515183dfa32aebda82906108ee12c79048"
+        }
+      ]
+    },
+    {
+      "capture_id": "000720ca27861c42e16015c1b715b96256f763a3e3a9d8cb331a3185fe5b2576",
+      "exact_fetch": true,
+      "before_cutoff_denied": true,
+      "search_checked": true,
+      "query_sha256": "498ae88a739e1a3eab2dbefa2faf7d8c6a943496614abd8741d655dba66b4b78",
+      "as_of": "2025-11-06T21:33:17.000000Z",
+      "target_capture_returned": true,
+      "index_lag": false,
+      "truncated": false,
+      "returned_captures": [
+        {
+          "capture_id": "000720ca27861c42e16015c1b715b96256f763a3e3a9d8cb331a3185fe5b2576",
+          "consistent": true,
+          "text_sha256": "0abc5689b36d4fab74ecae3a96492ab56adcbd93e231fb8b0c21679d5eedb9d4"
+        },
+        {
+          "capture_id": "00958bf77733de3a91cab8d615000b6661df2815d54a8e10dafa6250bd43a47f",
+          "consistent": true,
+          "text_sha256": "0abc5689b36d4fab74ecae3a96492ab56adcbd93e231fb8b0c21679d5eedb9d4"
+        },
+        {
+          "capture_id": "0105583ca92213e5d618e5591935017fb8e867b72f6deab46e9a9c79176ae763",
+          "consistent": true,
+          "text_sha256": "0abc5689b36d4fab74ecae3a96492ab56adcbd93e231fb8b0c21679d5eedb9d4"
+        },
+        {
+          "capture_id": "0118347ffbc2799f9f0d0ca6238f958925a993bb585bc80cf56580e9b8ac2747",
+          "consistent": true,
+          "text_sha256": "0abc5689b36d4fab74ecae3a96492ab56adcbd93e231fb8b0c21679d5eedb9d4"
+        },
+        {
+          "capture_id": "015eadb529a4d5ff0f09328d2f914130cb40d90cff676b6906fd67f845713328",
+          "consistent": true,
+          "text_sha256": "0abc5689b36d4fab74ecae3a96492ab56adcbd93e231fb8b0c21679d5eedb9d4"
+        }
+      ]
+    },
+    {
+      "capture_id": "0008ef1e279239bc6b0882d2175fdb4de3bfa4d2ea572a1f54f1b93b334355eb",
+      "exact_fetch": true,
+      "before_cutoff_denied": true,
+      "search_checked": true,
+      "query_sha256": "c201d9dd07e6974eb8533795f1f452c7ecaba369d82c7ae629d5660395ebd641",
+      "as_of": "2025-11-06T20:42:19.000000Z",
+      "target_capture_returned": true,
+      "index_lag": false,
+      "truncated": false,
+      "returned_captures": [
+        {
+          "capture_id": "0008ef1e279239bc6b0882d2175fdb4de3bfa4d2ea572a1f54f1b93b334355eb",
+          "consistent": true,
+          "text_sha256": "7257f8a601ec2eb20f73d9d40d84b85511473d66afaed7c52bed1893df25f644"
+        },
+        {
+          "capture_id": "c4714804d584e9ab525ba175cc5d013659cb2d22b0ee7614cb9a04d7ce6e4952",
+          "consistent": true,
+          "text_sha256": "e735529d4d7224558c74a6b9d76afb7b3e0e3ca18f99ab8eae826451af63734c"
+        },
+        {
+          "capture_id": "823c558670abec13c163e3511d9bd04c992bfae58e027b59d85b18846ecf00a0",
+          "consistent": true,
+          "text_sha256": "2707b7dbda7073d3c1792a8cc53d87d47d56ef70d82c37c6e332a3ae24ff74b9"
+        },
+        {
+          "capture_id": "a588d57051b68aedc1da445918b44aa81c859009b15b463c818c4223ab0cbe24",
+          "consistent": true,
+          "text_sha256": "ce61ef03c70850afb9cf2e1024303069ab4f4fe6cd09acac47f9492544dc8bca"
+        },
+        {
+          "capture_id": "656fc9fc5e016f9401ed161c20515c50e3d911b691e484f4306190d69fbdb0a0",
+          "consistent": true,
+          "text_sha256": "5884fb5ef3a76f11eb5c737a8feed1b087924376d3a7ad0c1f158698ac6dc6a2"
+        }
+      ]
+    },
+    {
+      "capture_id": "0009300fcc1aecbab0545b5b5522dc20ea60b5e60c6e51249063a4891fe36948",
+      "exact_fetch": true,
+      "before_cutoff_denied": true,
+      "search_checked": true,
+      "query_sha256": "1567dcc4a19b9f3cbb33fb6ff0093f230e4914ad7769cb22a84cfe885e7dc1e6",
+      "as_of": "2025-11-06T22:05:21.000000Z",
+      "target_capture_returned": true,
+      "index_lag": false,
+      "truncated": false,
+      "returned_captures": [
+        {
+          "capture_id": "0009300fcc1aecbab0545b5b5522dc20ea60b5e60c6e51249063a4891fe36948",
+          "consistent": true,
+          "text_sha256": "f7631b9d31407e98e5d9ac34448b263739b6ab1bbc7a251c6b1cecb7915c4bd5"
+        },
+        {
+          "capture_id": "456f2aaa1d20e4dc9eb4a1f6377eb82d68db3e832d4ce1030d85e643d9cdb2ac",
+          "consistent": true,
+          "text_sha256": "fcae80feda83d3c5f629ec1cd15f7a36dbf184aaf4accd0b4b2f282d4f71c914"
+        },
+        {
+          "capture_id": "21593890ac743a7709ea4ec9bfde717b77c5ffd11b249b15c625042aaf4305f1",
+          "consistent": true,
+          "text_sha256": "712fc5f11b21caacae380cede315ac85bff049864429f3d5932a82c1d1894133"
+        },
+        {
+          "capture_id": "356d9b4df6bfcc335ad09c551495ec3181321d3ebd27ac030a063a7e3146c248",
+          "consistent": true,
+          "text_sha256": "6f9cb4343737fd7bfef41e7f9510d57785fb9cf5e7d3805fa37cc67173ddb7be"
+        },
+        {
+          "capture_id": "2e3bda2a5854b2f7dc3349ac7404eb0372ac2c286dc326bedb351a75f9ccfd19",
+          "consistent": true,
+          "text_sha256": "cc5d7249e47c815d29e89c3e3d4272a1da4c19eb096660b48b98c0bf5bd74ec8"
+        }
+      ]
+    },
+    {
+      "capture_id": "000eae254c2df4c5bd69db52f340c0a18b2d0ce74e62796f9debf8ebfe5e6c85",
+      "exact_fetch": true,
+      "before_cutoff_denied": true,
+      "search_checked": true,
+      "query_sha256": "a438a4dd97a2d3bd6fdeb468f74a595122415192938fbe6cfb4f0182bad1b369",
+      "as_of": "2025-11-06T21:24:12.000000Z",
+      "target_capture_returned": true,
+      "index_lag": false,
+      "truncated": false,
+      "returned_captures": [
+        {
+          "capture_id": "000eae254c2df4c5bd69db52f340c0a18b2d0ce74e62796f9debf8ebfe5e6c85",
+          "consistent": true,
+          "text_sha256": "1d51b77a2312e80d2c7bc7bd8d0f5ca8a714813f8001197785c2e2cc05d6d48b"
+        }
+      ]
+    }
+  ],
+  "raw_record_regressions": {
+    "status": "passed",
+    "raw_archive_sha256": "33e2e1994f156200aebd3f05873b2b54ed0563d322c9161a71fb0864bca0b84f",
+    "records": [
+      {
+        "record": 18,
+        "capture_id": "b63815e277f6dd5b8c38ce80e3be234215cbfee0071bd6c58ab29680e66d77f9",
+        "raw_record_sha256": "2505a3d73624095546bead185323a55346f8ae5d610a90908fc7d24b76675e4c",
+        "extracted_text_sha256": "cb10035cbb2df6ef5173e75ef4e5fd8ee0961d817189997354496917b5f011b6",
+        "stored_text_sha256": "cb10035cbb2df6ef5173e75ef4e5fd8ee0961d817189997354496917b5f011b6",
+        "decoded_encoding": "big5",
+        "matches_v3_extraction": true
+      },
+      {
+        "record": 54,
+        "capture_id": "fbd8eb4e5c4ae1504fb332343ef24a7ad840da64a40e3e6f35276a917d4ed959",
+        "raw_record_sha256": "227e7a7b8fedeb4eee56c10298ad2ecd1ef3f4d309386ac599aa9c084042a6ec",
+        "extracted_text_sha256": "8c502878084ebf1d1d4d5fdbfbc362fdaa39575f26614f96fc7af3431771bcc8",
+        "stored_text_sha256": "8c502878084ebf1d1d4d5fdbfbc362fdaa39575f26614f96fc7af3431771bcc8",
+        "decoded_encoding": "utf-8",
+        "matches_v3_extraction": true
+      },
+      {
+        "record": 102,
+        "capture_id": "d1b046ae20887307848876e170fdcc3c9c05093a02c4e8b17b49d53f06b8670d",
+        "raw_record_sha256": "d49eeed4d3b637e47742ff5d1f702b9e68d03e0be06a52feb7c1d578a56b0ce5",
+        "extracted_text_sha256": "394e3198870d31e852fe5f27a137a8a85478e82e70db477dfc98c56bda62f99a",
+        "stored_text_sha256": "394e3198870d31e852fe5f27a137a8a85478e82e70db477dfc98c56bda62f99a",
+        "decoded_encoding": "utf-8",
+        "matches_v3_extraction": true
+      }
+    ]
+  },
+  "crash_resume": {
+    "evidence_sha256": "b2489f405d65b0b68b50de3cd4efed63befff171dd2174a0687608ae59c98db3",
+    "job_id": "d44be771-6e12-4675-bcaa-6c44041bc1aa",
+    "checkpoint_record_before_termination": 5800,
+    "checkpoint_sha256_before_termination": "373b2e656b1e44e22e8d1a2768f05448f8e7a9e9cbe275d602cf6c23d5bb92fe",
+    "attempts_before": 1,
+    "attempts_after": 2,
+    "attempt_increased": true,
+    "checkpoint_counts_before": {
+      "imported": 1800,
+      "skipped": 3900,
+      "rejected": 100
+    },
+    "reported_counts_after": {
+      "imported": 22464,
+      "skipped": 47176,
+      "rejected": 657
+    },
+    "archive_finished_after_checkpoint": true,
+    "final_counters_match_complete_record_count": true,
+    "exact_pre_crash_database_rowcount_preservation_claimed": false,
+    "limit": "Pre-crash evidence contains cumulative record counters, not a database row-count snapshot."
+  },
+  "coverage_after": {
+    "captures": 22464,
+    "urls": 22464,
+    "oldest_capture_us": 1762459674000000,
+    "newest_capture_us": 1762470404000000,
+    "pending_index_urls": 0,
+    "oldest_pending_index_at": null,
+    "by_source": [
+      {
+        "source": "commoncrawl_warc",
+        "captures": 22464
+      }
+    ],
+    "engine": "solr-interval-bm25-title3-v1",
+    "ranking_warning": "Solr BM25 uses shared corpus statistics, including later captures. Content is cutoff-validated; rankings are not certified free of future corpus influence or reproducible across index updates."
+  },
+  "corpus_stable_during_check": true,
+  "all_archives_complete": true,
+  "all_jobs_succeeded": false,
+  "all_captures_use_current_extractor": true,
+  "crash_resume_checks_pass": true,
+  "checks_pass": true,
+  "report_payload_sha256": "f5d8ab505a5eeefa334ca58777a9b2990189e1e53cf74d34176a07becbdfd21a"
+}
