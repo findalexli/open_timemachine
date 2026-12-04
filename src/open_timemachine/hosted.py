@@ -108,7 +108,7 @@ class ArchiveHTTP:
                 time.sleep(wait)
             self.next_call[provider] = time.monotonic() + self.interval
             headers = {
-                "User-Agent": "open_timemachine/0.3 (public archive client)",
+                "User-Agent": "open_timemachine/0.5 (historical archive client)",
                 "Accept-Encoding": "identity",
             }
             if byte_range:
@@ -171,7 +171,7 @@ class ArchiveHTTP:
 
 
 class HostedArchives:
-    def __init__(self, signing_key, *, http=None, timeout=60, cc_collections=3):
+    def __init__(self, signing_key, *, http=None, timeout=60, cc_collections=3, keenable=None):
         if len(signing_key) < 32:
             raise ValueError("citation signing key must contain at least 32 characters")
         if not 1 <= cc_collections <= 8 or not 5 <= timeout <= 120:
@@ -179,9 +179,51 @@ class HostedArchives:
         self.key = signing_key.encode()
         self.http = http or ArchiveHTTP()
         self.timeout, self.cc_collections = timeout, cc_collections
+        self.keenable = keenable
+        self.providers = (*PROVIDERS, "keenable") if keenable else PROVIDERS
 
     def close(self):
         self.http.close()
+        if self.keenable:
+            self.keenable.close()
+
+    def candidates(self, deadline, cutoff, *, query, limit=5, rejected=None, sites=None, language=None):
+        errors = rejected if rejected is not None else []
+
+        def arquivo():
+            try:
+                return self._arquivo(
+                    deadline,
+                    cutoff,
+                    query=query,
+                    limit=limit,
+                    rejected=errors,
+                    sites=sites,
+                    language=language,
+                )
+            except (ArchiveError, ValueError, KeyError, TypeError) as exc:
+                errors.append(self.report("arquivo", self._safe_error(exc)))
+                return []
+
+        if not self.keenable or language:
+            return arquivo()
+
+        def keen():
+            try:
+                return [
+                    self._reference("keenable", url, stamp_for(captured), {}, cutoff)
+                    for url, captured in self.keenable.search(query, cutoff, deadline, limit=limit)
+                ]
+            except ArchiveError as exc:
+                errors.append(self.report("keenable", exc))
+                return []
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            first, second = list(pool.map(lambda fn: fn(), (arquivo, keen)))
+        # Interleave provider ranks so one corpus cannot consume the entire prefix.
+        from itertools import zip_longest
+
+        return [ref for pair in zip_longest(first, second) for ref in pair if ref is not None]
 
     @staticmethod
     def report(provider, error=None, **extra):
@@ -339,9 +381,14 @@ class HostedArchives:
         return filename, offset, length
 
     def _load(self, ref, cutoff, deadline):
-        if ref.provider not in PROVIDERS or ref.captured_at > cutoff:
+        if ref.provider not in self.providers or ref.captured_at > cutoff:
             raise ArchiveError("capture_after_cutoff")
         url_key(ref.url)
+        if ref.provider == "keenable":
+            page = self.keenable.fetch(ref.url, ref.captured_at, deadline)
+            if page is None or page["captured_at"] != ref.captured_at:
+                raise ArchiveError("replay_timestamp_mismatch")
+            return page
         if ref.provider == "commoncrawl":
             filename, offset, length = self._cc_range(ref.location)
             raw, _ = self.http.get(
@@ -439,7 +486,7 @@ class HostedArchives:
             if (
                 claims["v"] != 1
                 or ref.url != url
-                or ref.provider not in PROVIDERS
+                or ref.provider not in self.providers
                 or ref.captured_at > cutoff
             ):
                 raise ValueError()
@@ -467,7 +514,7 @@ class HostedArchives:
             ):
                 raise ArchiveError("cited_capture_changed")
             return {**page, "id": capture_id, "resolution": {"pinned": True}}
-        refs, reports = [], []
+        refs, reports, preloaded = [], [], {}
         lookup_deadline = min(deadline, time.monotonic() + min(20, max(0, deadline - time.monotonic()) / 2))
 
         def lookup(provider):
@@ -477,6 +524,15 @@ class HostedArchives:
                     found = self._arquivo(lookup_deadline, cutoff, url=url, limit=3, rejected=rejected)
                 elif provider == "wayback":
                     found = self._wayback(lookup_deadline, cutoff, url)
+                elif provider == "keenable":
+                    page = self.keenable.fetch(url, cutoff, lookup_deadline)
+                    found = []
+                    if page:
+                        ref = self._reference(
+                            "keenable", page["url"], stamp_for(page["captured_at"]), {}, cutoff
+                        )
+                        preloaded[(ref.provider, ref.url, ref.stamp)] = page
+                        found.append(ref)
                 else:
                     found = self._commoncrawl(lookup_deadline, cutoff, url)
                 return found, self.report(
@@ -488,14 +544,14 @@ class HostedArchives:
             except (ArchiveError, ValueError, KeyError, TypeError, OverflowError) as exc:
                 return [], self.report(provider, self._safe_error(exc))
 
-        with ThreadPoolExecutor(max_workers=3) as pool:
-            for found, report in pool.map(lookup, PROVIDERS):
+        with ThreadPoolExecutor(max_workers=len(self.providers)) as pool:
+            for found, report in pool.map(lookup, self.providers):
                 refs.extend(found)
                 reports.append(report)
         failures = []
         for ref in sorted(refs, key=lambda r: r.captured_at, reverse=True):
             try:
-                page = self._load(ref, cutoff, deadline)
+                page = preloaded.get((ref.provider, ref.url, ref.stamp)) or self._load(ref, cutoff, deadline)
                 return {
                     **page,
                     "id": self._token(ref, page),
@@ -529,7 +585,7 @@ class HostedArchives:
         hits, errors, seen = [], [], set()
         candidate_limit = min(30, k * 3)
         try:
-            refs = self._arquivo(deadline, cutoff, query=query, limit=candidate_limit, rejected=errors)
+            refs = self.candidates(deadline, cutoff, query=query, limit=candidate_limit, rejected=errors)
         except (ArchiveError, ValueError, KeyError, TypeError, OverflowError) as exc:
             refs = []
             errors.append(self.report("arquivo", self._safe_error(exc)))
@@ -565,11 +621,20 @@ class HostedArchives:
             "as_of": cutoff,
             "hits": hits,
             "engine": "hosted-archives-v1",
-            "providers": [self.report("arquivo", candidates=len(refs))] if not errors else errors,
+            "providers": [
+                self.report(p, candidates=sum(r.provider == p for r in refs))
+                for p in (["arquivo", "keenable"] if self.keenable else ["arquivo"])
+            ]
+            if not errors
+            else errors,
             "partial": bool(errors) or len(hits) < k,
-            "truncated": len(refs) == candidate_limit,
+            "truncated": len(refs) >= candidate_limit,
             "ranking_warning": WARNING,
-            "coverage": "Arquivo.pt keyword index; not the entire web",
+            "coverage": (
+                "Arquivo.pt and Keenable historical indexes; not the entire web"
+                if self.keenable
+                else "Arquivo.pt keyword index; not the entire web"
+            ),
             "version_selection": "verified matching captures; not latest-per-URL snapshot search",
             "persistent_capture_storage": False,
         }

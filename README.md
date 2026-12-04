@@ -15,6 +15,8 @@ The API listens on `127.0.0.1:18001`. [Hosted mode documentation](docs/hosted-ar
 
 The optional full backend below owns its corpus using **Apache Solr/Lucene, PostgreSQL, SeaweedFS/S3 and warcio**. Its service path is `open_timemachine.service`; the hosted service is `open_timemachine.hosted_service`. Neither mode establishes production availability or coverage of most of the internet merely by being installed.
 
+Keenable Time Machine can optionally add a second historical keyword index. It requires a private key and separate Early Access enablement; the adapter defaults to off. [Setup and current validation limits](docs/keenable.md).
+
 ## Perplexity SDK compatibility
 
 The hosted service accepts Perplexity Time Machine requests at `/search` and `/v1/context`, with Bearer authentication and `snapshot_as_of`. Point `Perplexity(base_url="http://127.0.0.1:18001", api_key=your_local_key)` at it. The official Python SDK 0.50.0 passed both contract tests and a [live HTTP search/context check](benchmarks/perplexity-sdk-validation.json). [Compatibility documentation](docs/perplexity-compatibility.md) lists supported fields and known differences. Coverage parity is not established; keyword discovery still uses Arquivo.

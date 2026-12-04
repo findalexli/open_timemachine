@@ -78,7 +78,7 @@ and signed capture IDs, which the Perplexity response format does not expose.
 
 ## Retrieval behavior and coverage gaps
 
-Keyword candidates come from **Arquivo.pt only**. Domain restrictions are pushed
+Keyword candidates come from **Arquivo.pt by default**, with optional [Keenable Time Machine](keenable.md) federation when enabled. Domain restrictions are pushed
 to that provider when expressible, then host/path exclusions are checked locally.
 Language restrictions use Arquivo's classification; if URL resolution selects a
 different capture without language evidence, that result is omitted. Unknown

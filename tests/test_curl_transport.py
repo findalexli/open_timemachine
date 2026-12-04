@@ -13,6 +13,8 @@ def test_curl_bounds_and_headers_without_shell_or_recording(monkeypatch):
         assert args[args.index("--max-time") + 1] == "2"
         assert args[args.index("--max-filesize") + 1] == "16777216"
         assert "--location" not in args
+        config = kwargs.pop("input")
+        assert b'header = "host: arquivo.pt"' in config
         assert kwargs == {"capture_output": True, "timeout": 5}
         return subprocess.CompletedProcess(
             args, 0, b"HTTP/1.1 100 Continue\r\n\r\nHTTP/2 200\r\nX-Test: ok\r\n\r\nbody", b""

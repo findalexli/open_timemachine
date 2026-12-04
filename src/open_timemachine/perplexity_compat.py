@@ -211,7 +211,8 @@ class PerplexityCompatibility:
                     break
                 rejected = []
                 try:
-                    refs = self.backend._arquivo(
+                    discovery = getattr(self.backend, "candidates", self.backend._arquivo)
+                    refs = discovery(
                         deadline,
                         body.snapshot_as_of,
                         query=query,

@@ -41,11 +41,24 @@ class CurlTransport(httpx.BaseTransport):
             "--max-filesize",
             "16777216",
         ]
-        for k, v in request.headers.items():
-            args.extend(["--header", f"{k}: {v}"])
+
+        # Pass credentials through stdin, never process arguments or temporary files.
+        def config_quote(value):
+            return (
+                '"'
+                + value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r")
+                + '"'
+            )
+
+        config = ["header = " + config_quote(f"{k}: {v}") for k, v in request.headers.items()]
+        args.extend(["--request", request.method, "--config", "-"])
+        if request.content:
+            config.append("data-binary = " + config_quote(request.content.decode("utf-8")))
         args.extend(["--url", str(request.url)])
         try:
-            result = subprocess.run(args, capture_output=True, timeout=timeout + 3)
+            result = subprocess.run(
+                args, input=("\n".join(config) + "\n").encode(), capture_output=True, timeout=timeout + 3
+            )
         except (OSError, subprocess.TimeoutExpired) as exc:
             raise httpx.ConnectError("curl transport unavailable", request=request) from exc
         if result.returncode:

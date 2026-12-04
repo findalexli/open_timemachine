@@ -51,17 +51,27 @@ def create_app(*, api_key=None, backend=None):
     if len(key) < 32:
         raise ValueError("API_KEY must contain at least 32 characters")
     http = None
+    keenable = None
     if backend is None and os.getenv("ARCHIVE_CURL"):
         import httpx
 
         from .curl_transport import CurlTransport
 
         http = ArchiveHTTP(httpx.Client(transport=CurlTransport(os.environ["ARCHIVE_CURL"])))
+    if backend is None and os.getenv("KEENABLE_TIME_MACHINE") == "1":
+        from .keenable import KeenableTimeMachine
+
+        keenable = KeenableTimeMachine(
+            os.getenv("KEENABLE_API_KEY", ""),
+            client=http.client if http else None,
+            request_limit=int(os.getenv("KEENABLE_REQUEST_LIMIT", "100")),
+        )
     backend = backend or HostedArchives(
         os.getenv("CITATION_SIGNING_KEY", key),
         http=http,
         timeout=float(os.getenv("ARCHIVE_REQUEST_TIMEOUT", "60")),
         cc_collections=int(os.getenv("CC_COLLECTIONS_LIMIT", "3")),
+        keenable=keenable,
     )
     active = threading.BoundedSemaphore(4)
     compatibility = PerplexityCompatibility(backend)
@@ -73,7 +83,7 @@ def create_app(*, api_key=None, backend=None):
 
     app = FastAPI(
         title="open_timemachine hosted archives",
-        version="0.4.0",
+        version="0.5.0",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
@@ -180,8 +190,11 @@ def create_app(*, api_key=None, backend=None):
             "mode": "hosted",
             "local_captures": 0,
             "persistent_capture_storage": False,
-            "keyword_search": ["arquivo"],
-            "url_resolution": ["arquivo", "wayback", "commoncrawl"],
+            "keyword_search": ["arquivo"] + (["keenable"] if getattr(backend, "keenable", None) else []),
+            "url_resolution": list(getattr(backend, "providers", ("arquivo", "wayback", "commoncrawl"))),
+            "keenable": backend.keenable.status()
+            if getattr(backend, "keenable", None)
+            else {"enabled": False},
             "exhaustive": False,
             "upstream_coverage": "provider dependent; not locally counted",
             "perplexity_coverage_parity": "not established",
@@ -200,7 +213,7 @@ def create_app(*, api_key=None, backend=None):
             "unsupported": ["live search", "country ranking", "criteria scoring", "Sonar chat"],
             "coverage_parity": False,
             "snapshot_selection": "latest verified within bounded public archive lookup",
-            "ranking": "Arquivo candidates, reciprocal rank fusion, latest-content lexical verification",
+            "ranking": "archive candidates, reciprocal rank fusion, latest-content lexical verification",
             "markdown": "extracted plain paragraphs; original HTML structure is not preserved",
             "highlights": "lexical excerpts; conservative UTF-8 byte budget",
             "local_capture_storage": False,
@@ -216,7 +229,11 @@ def create_app(*, api_key=None, backend=None):
             result, partial = compatibility.search(body)
             response.headers["X-Request-Id"] = result["id"]
             response.headers["X-Open-TimeMachine-Partial"] = str(partial).lower()
-            response.headers["X-Open-TimeMachine-Coverage"] = "arquivo-keyword-index"
+            response.headers["X-Open-TimeMachine-Coverage"] = (
+                "arquivo-and-keenable-historical-indexes"
+                if getattr(backend, "keenable", None)
+                else "arquivo-keyword-index"
+            )
             response.headers["X-Open-TimeMachine-Snapshot"] = "bounded-archive-resolution"
             return result
         result = backend.search(**body.model_dump())

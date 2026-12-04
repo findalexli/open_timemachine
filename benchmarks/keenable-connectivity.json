@@ -1,0 +1,14 @@
+{
+  "observed_at": "2026-12-04T10:48:05.003268+00:00",
+  "scope": "Keyless current-search connectivity check only; not historical search or coverage validation. No current text used by historical service.",
+  "http_status": 200,
+  "result_count": 3,
+  "hosts": [
+    "commoncrawl.org",
+    "commoncrawl.org",
+    "commoncrawl.org"
+  ],
+  "error_code": null,
+  "authenticated": false,
+  "time_machine_access": "unverified: account sign-in pending"
+}
