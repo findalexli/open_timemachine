@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
@@ -362,6 +363,22 @@ def test_real_postgres_s3_solr_backfill_replay_and_microsecond_cutoff():
     backend = Backend(Settings.from_env())
     token = "temporaltest" + uuid.uuid4().hex
     url = f"https://{token}.example.invalid/report"
+
+    def wait_for_publication():
+        # sync_index skips a URL already locked by the background indexer.
+        # Wait for that URL's committed acknowledgement before asserting search.
+        deadline = time.monotonic() + 10
+        while True:
+            backend.sync_index(limit=1000)
+            with backend._connection() as connection:
+                row = connection.execute(
+                    "SELECT generation,indexed_generation FROM otm_index_outbox WHERE url=%s", (url,)
+                ).fetchone()
+            if row["generation"] == row["indexed_generation"]:
+                return
+            assert time.monotonic() < deadline, "test URL was not published within 10 seconds"
+            time.sleep(0.05)
+
     try:
         backend.initialize()
         assert all(value == "ok" for value in backend.health().values())
@@ -370,7 +387,7 @@ def test_real_postgres_s3_solr_backfill_replay_and_microsecond_cutoff():
         assert backend.fetch(url, "2024-12-31") is None
         old = backend.add_capture(url, "2025-01-01T00:00:00.000001Z", f"{token} old")
         backend.add_capture(url, "2025-01-03", "Latest page removed the query word")
-        backend.sync_index(limit=1000)
+        wait_for_publication()
         hits = backend.search(token, "2025-01-02")["hits"]
         assert [hit["id"] for hit in hits] == [old]
         middle = backend.add_capture(url, "2025-01-02T00:00:00.000001Z", f"{token} middle")
@@ -381,7 +398,7 @@ def test_real_postgres_s3_solr_backfill_replay_and_microsecond_cutoff():
         assert all(hit["id"] == middle for hit in stale["hits"])
         if not stale["hits"]:
             assert stale["index_lag"]
-        backend.sync_index(limit=1000)
+        wait_for_publication()
         assert [hit["id"] for hit in backend.search(token, "2025-01-02T00:00:00.000002Z")["hits"]] == [middle]
         assert backend.search(token, "2025-01-03")["hits"] == []
         # Other integration workers may still be ingesting unrelated URLs.
