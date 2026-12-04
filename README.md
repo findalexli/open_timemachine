@@ -74,6 +74,8 @@ Recorded evidence: [deployment validation](benchmarks/deployment-validation.json
 
 The clean validation corpus contains 22,464 indexed pages from one 929 MB Common Crawl shard: 70,297 WARC records processed, 47,176 skipped and 657 rejected. An intentionally killed worker resumed from checkpoint 5,800 and reached the end. A separate [1,000-request load check](benchmarks/load-validation.json) passed during ingestion; 186 local tests passed, including real PostgreSQL/Solr/S3 integration. Archive page bytes are not distributed with this repository.
 
+A [complete-corpus metadata restore](benchmarks/clean-corpus-restore-validation.json) reproduced all 22,464 capture and outbox rows with matching table hashes, checked all referenced S3 objects, and verified 1,000 payload hashes. It used the original S3 bucket; offsite object recovery and complete disaster recovery remain unverified.
+
 Source is Apache-2.0. External OSS services and archived content retain their own licenses; no archive-content redistribution rights are implied.
 
 ### Collect new pages with Firecrawl
