@@ -47,6 +47,10 @@ curl http://localhost:18001/fetch -H "X-API-Key: $API_KEY" \
   -d '{"url":"https://example.com/","as_of":"2020-01-01"}'
 ```
 
+Perplexity Time Machine clients can instead use Bearer auth, `snapshot_as_of`, and
+`POST /v1/context`; see [SDK compatibility](perplexity-compatibility.md). Native
+requests above remain supported.
+
 ## Sources and time semantics
 
 - [Arquivo.pt](https://github.com/arquivo/pwa-technologies/wiki/Arquivo.pt-API)

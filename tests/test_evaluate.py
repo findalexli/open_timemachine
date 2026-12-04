@@ -185,7 +185,7 @@ def test_real_local_archive_run_is_frozen_and_replayable(tmp_path):
     assert records[0]["pages"][0]["text"] == "Early election poll"
 
 
-@pytest.mark.parametrize("provider,env", [("perplexity", "PERPLEXITY_API_KEY"), ("exa", "EXA_API_KEY"), ("backsearch", "OPENREWARD_API_KEY")])
+@pytest.mark.parametrize("provider,env", [("perplexity", "PERPLEXITY_API_KEY"), ("hosted", "OTM_API_KEY"), ("exa", "EXA_API_KEY"), ("backsearch", "OPENREWARD_API_KEY")])
 def test_remote_cutoff_placement_and_no_live_fallback(provider, env, monkeypatch):
     monkeypatch.setenv(env, "test-credential")
     requests = []
@@ -206,7 +206,7 @@ def test_remote_cutoff_placement_and_no_live_fallback(provider, env, monkeypatch
     assert len(requests) == 2
     search_body, fetch_body = requests[0][1], requests[1][1]
     cutoff = "2025-01-01T00:00:00Z"
-    if provider == "perplexity":
+    if provider in {"perplexity", "hosted"}:
         assert search_body["snapshot_as_of"] == fetch_body["snapshot_as_of"] == cutoff
         assert requests[1][0] == "/v1/context"
     elif provider == "exa":

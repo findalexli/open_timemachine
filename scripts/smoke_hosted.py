@@ -2,6 +2,7 @@
 
 import json
 import os
+from datetime import datetime, timedelta, timezone
 
 import httpx
 
@@ -21,6 +22,20 @@ with httpx.Client(base_url=os.getenv("API_URL", "http://127.0.0.1:8000"), timeou
         == 422
     )
     assert client.post("/admin/ingest", json={}).status_code == 404
+    del client.headers["X-API-Key"]
+    client.headers["Authorization"] = "Bearer " + os.environ["API_KEY"]
+    assert client.get("/capabilities").json()["coverage_parity"] is False
+    result = client.post(
+        "/v1/context",
+        json={
+            "urls": ["invalid"],
+            "snapshot_as_of": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),
+        },
+    )
+    assert result.status_code == 200
+    assert result.json()["results"][0]["status"]["type"] == "invalid_url"
+    assert result.headers["X-Request-Id"] == result.json()["request_id"]
+    assert client.post("/search", json={"query": "x"}).status_code == 400
 print(
     json.dumps(
         {

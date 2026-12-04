@@ -1,0 +1,22 @@
+{
+  "observed_at": "2026-12-04T06:59:52.847653+00:00",
+  "sdk": "perplexityai",
+  "sdk_version": "0.50.0",
+  "snapshot_as_of": "2026-11-04T06:59:52.847640+00:00",
+  "scope": "Official SDK over real local HTTP and hosted public archives. No Perplexity API requests. Not a coverage benchmark.",
+  "coverage_parity": false,
+  "search": {
+    "http_status": 200,
+    "hits": 1
+  },
+  "context": {
+    "statuses": [
+      "ok"
+    ],
+    "text_sha256": [
+      "c6bb5291ee8775a1a74d9f5331f75a7863a720a7874cd2151953c462ce754c73"
+    ],
+    "fetched_urls": 1
+  },
+  "passed": true
+}

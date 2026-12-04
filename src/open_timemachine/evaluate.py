@@ -285,7 +285,7 @@ def paired_comparison(first: str | Path, baseline: str | Path, *, samples: int =
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--queries", type=Path)
-    parser.add_argument("--provider", choices=["local", "perplexity", "exa", "backsearch"], default="local")
+    parser.add_argument("--provider", choices=["local", "hosted", "perplexity", "exa", "backsearch"], default="local")
     parser.add_argument("--db", type=Path)
     parser.add_argument("--snapshot")
     parser.add_argument("--output", type=Path)

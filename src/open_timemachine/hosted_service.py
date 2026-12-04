@@ -6,14 +6,25 @@ import logging
 import os
 import secrets
 import threading
+import uuid
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from .hosted import ArchiveError, ArchiveHTTP, HostedArchives
+from .perplexity_compat import (
+    CONTRACT,
+    CompatibilityError,
+    ContextRequest,
+    PerplexityCompatibility,
+    SearchRequest,
+    error_body,
+)
 from .service import BodyLimit
 
 log = logging.getLogger(__name__)
@@ -53,6 +64,7 @@ def create_app(*, api_key=None, backend=None):
         cc_collections=int(os.getenv("CC_COLLECTIONS_LIMIT", "3")),
     )
     active = threading.BoundedSemaphore(4)
+    compatibility = PerplexityCompatibility(backend)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -61,16 +73,26 @@ def create_app(*, api_key=None, backend=None):
 
     app = FastAPI(
         title="open_timemachine hosted archives",
-        version="0.3.0",
+        version="0.4.0",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
         openapi_url=None,
     )
-    app.add_middleware(BodyLimit, limit=16384)
+    app.add_middleware(BodyLimit, limit=512 * 1024)
 
-    def authorize(x_api_key: str = Header(default="")):
-        if not secrets.compare_digest(x_api_key.encode(), key.encode()):
+    def is_compat(request):
+        return request.url.path == "/v1/context" or (
+            request.url.path == "/search" and not request.headers.get("x-api-key")
+        )
+
+    def authorize(x_api_key: str = Header(default=""), authorization: str = Header(default="")):
+        token = x_api_key
+        if authorization:
+            scheme, _, token = authorization.partition(" ")
+            if scheme.lower() != "bearer":
+                token = ""
+        if not secrets.compare_digest(token.encode(), key.encode()):
             raise HTTPException(401, "invalid API key")
 
     def capacity():
@@ -83,17 +105,58 @@ def create_app(*, api_key=None, backend=None):
 
     @app.middleware("http")
     async def errors(request: Request, call_next):
+        request.state.request_id = str(uuid.uuid4())
         try:
             response = await call_next(request)
         except Exception as exc:
             log.error("hosted archive failure: %s", type(exc).__name__)
-            response = JSONResponse({"detail": "archive service unavailable"}, status_code=503)
+            body = (
+                error_body("Archive service unavailable.", "server_error", 503)
+                if is_compat(request)
+                else {"detail": "archive service unavailable"}
+            )
+            response = JSONResponse(body, status_code=503)
+        if response.status_code == 413 and is_compat(request):
+            response = JSONResponse(error_body("Request body exceeds 512 KiB.", "invalid_request", 400), 400)
+        if "X-Request-Id" not in response.headers:
+            response.headers["X-Request-Id"] = request.state.request_id
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
 
+    @app.exception_handler(CompatibilityError)
+    async def compatibility_error(request, exc):
+        return JSONResponse(
+            error_body(exc.message, exc.kind, exc.code, param=exc.param, request_id=request.state.request_id),
+            exc.code,
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request, exc):
+        if not is_compat(request):
+            return await request_validation_exception_handler(request, exc)
+        errors = [e for e in exc.errors() if "Search" not in e["loc"]]
+        first = (errors or exc.errors())[0]
+        kind = "unsupported_param" if first["type"] == "extra_forbidden" else "invalid_request"
+        if request.url.path == "/v1/context" and "formats" in first["loc"]:
+            kind = "unsupported_format"
+        return JSONResponse(error_body(first["msg"], kind, 400, request_id=request.state.request_id), 400)
+
+    @app.exception_handler(HTTPException)
+    async def http_error(request, exc):
+        if not is_compat(request):
+            return JSONResponse({"detail": exc.detail}, exc.status_code, headers=exc.headers)
+        kind = {401: "invalid_api_key", 429: "rate_limit_exceeded"}.get(exc.status_code, "invalid_request")
+        return JSONResponse(
+            error_body(str(exc.detail), kind, exc.status_code, request_id=request.state.request_id),
+            exc.status_code,
+            headers=exc.headers,
+        )
+
     @app.exception_handler(ValueError)
     async def invalid(request, exc):
+        if is_compat(request):
+            return JSONResponse(error_body(str(exc), "invalid_request", 400), 400)
         return JSONResponse({"detail": str(exc)}, status_code=422)
 
     @app.exception_handler(ArchiveError)
@@ -121,6 +184,26 @@ def create_app(*, api_key=None, backend=None):
             "url_resolution": ["arquivo", "wayback", "commoncrawl"],
             "exhaustive": False,
             "upstream_coverage": "provider dependent; not locally counted",
+            "perplexity_coverage_parity": "not established",
+        }
+
+    @app.get("/capabilities", dependencies=[Depends(authorize)])
+    def capabilities():
+        return {
+            "contract": CONTRACT,
+            "compatible_routes": ["POST /search", "POST /v1/context"],
+            "requires_snapshot_as_of": True,
+            "max_queries": 5,
+            "max_search_results": 20,
+            "max_context_urls": 50,
+            "context_formats": ["markdown", "highlights"],
+            "unsupported": ["live search", "country ranking", "criteria scoring", "Sonar chat"],
+            "coverage_parity": False,
+            "snapshot_selection": "latest verified within bounded public archive lookup",
+            "ranking": "Arquivo candidates, reciprocal rank fusion, latest-content lexical verification",
+            "markdown": "extracted plain paragraphs; original HTML structure is not preserved",
+            "highlights": "lexical excerpts; conservative UTF-8 byte budget",
+            "local_capture_storage": False,
         }
 
     @app.get("/openapi.json", dependencies=[Depends(authorize)])
@@ -128,10 +211,24 @@ def create_app(*, api_key=None, backend=None):
         return app.openapi()
 
     @app.post("/search", dependencies=[Depends(authorize), Depends(capacity)])
-    def search(body: Search):
+    def search(body: Search | SearchRequest, response: Response):
+        if isinstance(body, SearchRequest):
+            result, partial = compatibility.search(body)
+            response.headers["X-Request-Id"] = result["id"]
+            response.headers["X-Open-TimeMachine-Partial"] = str(partial).lower()
+            response.headers["X-Open-TimeMachine-Coverage"] = "arquivo-keyword-index"
+            response.headers["X-Open-TimeMachine-Snapshot"] = "bounded-archive-resolution"
+            return result
         result = backend.search(**body.model_dump())
         if not result["hits"] and any(p["status"] == "unavailable" for p in result["providers"]):
             return JSONResponse(result, status_code=503)
+        return result
+
+    @app.post("/v1/context", dependencies=[Depends(authorize), Depends(capacity)])
+    def context(body: ContextRequest, response: Response):
+        result = compatibility.context(body)
+        response.headers["X-Request-Id"] = result["request_id"]
+        response.headers["X-Open-TimeMachine-Snapshot"] = "bounded-archive-resolution"
         return result
 
     @app.post("/fetch", dependencies=[Depends(authorize), Depends(capacity)])

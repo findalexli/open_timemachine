@@ -385,3 +385,20 @@ def test_one_unavailable_capture_does_not_circuit_break_healthy_replays():
         b.http.get("arquivo", "https://arquivo.pt/unavailable", time.monotonic() + 10)
     raw, _ = b.http.get("arquivo", "https://arquivo.pt/available", time.monotonic() + 10)
     assert raw == b"healthy" and count == 2
+
+
+def test_arquivo_url_history_accepts_scheme_alias_but_not_other_path():
+    def handler(request):
+        item = arquivo_item()
+        item["originalURL"] = URL.replace("https://", "http://")
+        return httpx.Response(200, json={"response_items": [item]})
+
+    b = engine(handler)
+    rejected = []
+    refs = b._arquivo(time.monotonic() + 5, "2020-01-01T00:00:00.000000Z", url=URL, rejected=rejected)
+    assert len(refs) == 1 and refs[0].url.startswith("http://")
+    assert not rejected
+    refs = b._arquivo(
+        time.monotonic() + 5, "2020-01-01T00:00:00.000000Z", url=URL + "/other", rejected=rejected
+    )
+    assert not refs and rejected[0]["error"] == "archive_url_mismatch"

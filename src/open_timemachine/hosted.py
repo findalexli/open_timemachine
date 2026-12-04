@@ -201,9 +201,15 @@ class HostedArchives:
             raise ArchiveError("capture_after_cutoff")
         return ref
 
-    def _arquivo(self, deadline, cutoff, *, query=None, url=None, limit=5, rejected=None):
+    def _arquivo(
+        self, deadline, cutoff, *, query=None, url=None, limit=5, rejected=None, sites=None, language=None
+    ):
         params = {"to": stamp_for(cutoff), "maxItems": limit}
         params.update({"q": query} if query is not None else {"versionHistory": url})
+        if sites:
+            params["siteSearch"] = ",".join(sites)
+        if language:
+            params["language"] = language
         data = self.http.json("arquivo", "https://arquivo.pt/textsearch", deadline, params)
         if data is None:
             return []
@@ -228,7 +234,12 @@ class HostedArchives:
                     if archived_url.split("://", 1)[1] != url_key(original).split("://", 1)[1]:
                         raise ArchiveError("archive_url_mismatch")
                     original = archived_url
-                refs.append(self._reference("arquivo", original, item["tstamp"], {}, cutoff, url))
+                # Arquivo versionHistory explicitly ignores the HTTP/HTTPS scheme.
+                # Keep the archive's original identity, but require host/path/query
+                # agreement. Replay still verifies that identity before returning bytes.
+                if url and url_key(original).split("://", 1)[1] != url_key(url).split("://", 1)[1]:
+                    raise ArchiveError("archive_url_mismatch")
+                refs.append(self._reference("arquivo", original, item["tstamp"], {}, cutoff))
             except (ArchiveError, ValueError, KeyError, TypeError) as exc:
                 if rejected is not None:
                     rejected.append(self.report("arquivo", self._safe_error(exc)))
@@ -440,9 +451,9 @@ class HostedArchives:
     def _safe_error(exc):
         return exc if isinstance(exc, ArchiveError) else ArchiveError("invalid_archive_response")
 
-    def fetch(self, url, as_of, capture_id=None):
+    def fetch(self, url, as_of, capture_id=None, *, deadline=None):
         url, cutoff = url_key(url), timestamp(as_of)
-        deadline = time.monotonic() + self.timeout
+        deadline = min(deadline or float("inf"), time.monotonic() + self.timeout)
         if capture_id:
             ref, claims = self._decode(capture_id, url, cutoff)
             try:
@@ -457,7 +468,7 @@ class HostedArchives:
                 raise ArchiveError("cited_capture_changed")
             return {**page, "id": capture_id, "resolution": {"pinned": True}}
         refs, reports = [], []
-        lookup_deadline = time.monotonic() + min(20, self.timeout / 2)
+        lookup_deadline = min(deadline, time.monotonic() + min(20, max(0, deadline - time.monotonic()) / 2))
 
         def lookup(provider):
             rejected = []

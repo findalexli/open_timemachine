@@ -87,6 +87,7 @@ class RemoteProvider:
     """Sequential, bounded, non-retrying adapter with transparent failures."""
 
     SETTINGS = {
+        "hosted": ("http://127.0.0.1:18001", "OTM_API_KEY"),
         "perplexity": ("https://api.perplexity.ai", "PERPLEXITY_API_KEY"),
         "exa": ("https://api.exa.ai", "EXA_API_KEY"),
         "backsearch": ("https://search.openreward.ai", "OPENREWARD_API_KEY"),
@@ -95,6 +96,8 @@ class RemoteProvider:
     def __init__(self, name: str, *, client: httpx.Client | None = None):
         self.name = name
         self.base_url, env_name = self.SETTINGS[name]
+        if name == "hosted":
+            self.base_url = os.getenv("OTM_API_BASE", self.base_url).rstrip("/")
         key = os.environ.get(env_name)
         if not key:
             raise ValueError(f"set {env_name} before running the {name} provider")
@@ -137,7 +140,7 @@ class RemoteProvider:
         if not 1 <= k <= 10:
             raise ValueError("comparison adapters support 1 <= k <= 10")
         result = {"pages": [], "raw": [], "errors": []}
-        if self.name == "perplexity":
+        if self.name in {"perplexity", "hosted"}:
             body = {"query": query, "snapshot_as_of": as_of, "max_results": k}
         elif self.name == "exa":
             body = {"query": query, "numResults": k, "type": "auto", "contents": {"snapshotAsOf": as_of, "highlights": True}}
@@ -155,7 +158,7 @@ class RemoteProvider:
         # extra relevance credit. Fetch each unique URL once.
         urls = list(dict.fromkeys(hit["url"] for hit in hits))
         fetched_by_url: dict[str, dict] = {}
-        if self.name == "perplexity" and urls:
+        if self.name in {"perplexity", "hosted"} and urls:
             fetched = self._post("/v1/context", {"urls": urls, "snapshot_as_of": as_of, "formats": ["markdown"]}, result, "fetch")
             if fetched is not None:
                 try:
@@ -193,7 +196,7 @@ class RemoteProvider:
                         }
         for hit in hits:
             normalized = {"url": hit["url"], "title": hit.get("title"), "snippet": hit.get("snippet", "")}
-            if self.name == "perplexity":
+            if self.name in {"perplexity", "hosted"}:
                 normalized["published_at"] = hit.get("date")
             elif self.name == "exa":
                 highlights = hit.get("highlights") or []
