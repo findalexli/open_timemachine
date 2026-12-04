@@ -1,0 +1,2 @@
+{"id":"demo-election","query":"election polling","as_of":"2025-01-15T00:00:00Z","relevance":{"https://example.org/election":1}}
+{"id":"demo-economy","query":"inflation interest rate outlook","as_of":"2025-01-15T00:00:00Z","relevance":{"https://example.org/economy":1}}

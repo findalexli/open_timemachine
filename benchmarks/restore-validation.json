@@ -1,0 +1,86 @@
+{
+  "format": "open-timemachine-metadata-restore-v1",
+  "status": "passed",
+  "started_at": "2026-12-04T04:40:34.691333+00:00",
+  "restore_database": "otm_restore_20261204t044034z_47f64008",
+  "backup_directory": "data/backups/otm_restore_20261204t044034z_47f64008",
+  "live_database_modified": false,
+  "scope": "Two metadata tables and their trigger function; original S3 bucket remains in use.",
+  "limitations": [
+    "No S3 offsite backup or S3 restoration was tested.",
+    "Solr, worker queue, database roles, credentials and deployment configuration are outside this backup.",
+    "This local restore exercise is not disaster-recovery certification."
+  ],
+  "cleanup_sql": "DROP DATABASE \"otm_restore_20261204t044034z_47f64008\";",
+  "tools": {
+    "pg_dump": "pg_dump (PostgreSQL) 16.9 (Ubuntu 16.9-1.pgdg20.04+1)",
+    "pg_restore": "pg_restore (PostgreSQL) 16.9 (Ubuntu 16.9-1.pgdg20.04+1)"
+  },
+  "source_snapshot": {
+    "row_counts": {
+      "otm_captures": 4385,
+      "otm_index_outbox": 4343
+    },
+    "table_sha256": {
+      "otm_captures": "1ce13e4abf636c8ce9cb307f129aadc0adc3bb4e669cd7672e0be750360edf42",
+      "otm_index_outbox": "765ef108c6c59a9999074a78be702ef9214bf250ff38999290058fbda3c16c5a"
+    },
+    "interval_violations": 0
+  },
+  "dump_sha256": "f86531279c6a411712ec2ca15bf7c428c986ce3c88c5b2fe3e99c95067af3f37",
+  "dump_bytes": 1633759,
+  "schema_dependency_sha256": "b36afd2807f997eb1a7ca907a59bd73ce4ebf6aa1c7f7a992d8365a74ebc126d",
+  "restored_snapshot": {
+    "row_counts": {
+      "otm_captures": 4385,
+      "otm_index_outbox": 4343
+    },
+    "table_sha256": {
+      "otm_captures": "1ce13e4abf636c8ce9cb307f129aadc0adc3bb4e669cd7672e0be750360edf42",
+      "otm_index_outbox": "765ef108c6c59a9999074a78be702ef9214bf250ff38999290058fbda3c16c5a"
+    },
+    "interval_violations": 0
+  },
+  "s3_validation": {
+    "referenced_objects": 4385,
+    "head_requests_succeeded": 4385,
+    "full_payload_hashes_verified": 32,
+    "sample_method": "First capture IDs in SHA-256 lexical order; deterministic, not a complete payload audit.",
+    "sample_capture_ids": [
+      "0014431e1759a85b98d9f79813111c8619cc5653f772f385b97d8d36c4620a66",
+      "002719f10b7acbcec1ee7a53c6f0d0d96322bb634ec16b549db4adf9e1cfac15",
+      "002e4d9ce86e2b698d7c8a3aabbdb648c77ded20b2eaae8f5999a0913828344a",
+      "005806acc329dd367f739fee822faec665ec8cf2a16a33716b9375da3aee865f",
+      "006296c4c7d01c42913371345b6c5607a7b1bb9fd5ac91bd48a0534d1f8fb6e8",
+      "007fc062aa80c8385f3c0ecba8c2fc3073af8fcd4b1b80a48c5ed67f5d85824e",
+      "0099e8c9497403c40473de876954930d2a8edaaa88f0542fe627251175c13a27",
+      "00a424068a2c00e2006e6c94505ef1ee95a50ea74aef822dad4f94abba393c57",
+      "00c4455d89c663b9b41ee2b3f31198e7db18a1e2673358b3dd911756d5bd6b09",
+      "00c5c6331f3cfde7abaaa8fa763c388b0f5dad16d2e7dbc7d1a9ac9df161b0ea",
+      "00cf02b36eb632810eb9725e76a22120abe0a5e0d1fe15be13b95ded6337c095",
+      "00ea31d61f2dda2ba76b0469ae611911dc8f29a448eeb9335ac648931691f3cd",
+      "00eb6415c7b05faacdcda89828318634cd760ce91d7dfe49a2907dacf6c1e34e",
+      "0109e7edc896f6b2500909bd88b556051f3a3fb1db04733c79e0362eb742c352",
+      "0110bc22d654795b4202e3351c4e63321d133b6a833206ee5ec13da7bba19525",
+      "01220f9628f18b2bf756d6096fbee95db97068fc760746a23da90ed4581e94f2",
+      "01268290dd7e60bce1c3db3e2c22746088940c1dd2d0f7f735431cae50278068",
+      "01303e56e0fd181d49fd6d8fb054cd6b2fde2d64f7207847c77e17ea90925977",
+      "0133c413dd0dd0eab72b4abb93c2f525b62edc31297ecd6f1224b7b6117108b6",
+      "013e6484a4b22b452d30c1c804281a6b707bf5f20903dda2f2ea349c5953c3c3",
+      "013ecd90b7c1270436a2d1b7969f28b0231dc1cf37161c4249ae596f5c22b7bc",
+      "014eec258e4d97401cd2782106d9bf61accc7a88a2423a92f3167a5763befc9d",
+      "014fd902ea86e82e913e87f46e88f05bcc30bd294803c0ed918074fc340deb62",
+      "01b2b747b3cdf0bda5b6c688e34ccb4d59cc04cd2414fb682bc87bfe02630cc6",
+      "01d17e6e17c12d839ccb7c3ad67ea8486eee9e43da6a1d510875cb60caf2586d",
+      "01e18c7e7ac37f165629edd4d9ddb4881e66ca5e4cfbe99d3684e079426163c3",
+      "01e2333b22cc535d5f57d5bca895356c29bb993d4f2c8e595eb5b11b2c3d0f99",
+      "01f4ea95740f1a314610fb13dcb0c03d07275b565362fa4f68ea4d7af11678c7",
+      "020df164f83f9bd0a3d65585e7c9cd2a51bf8020ec3f14dc210621453b70fc34",
+      "0235a50c38aa48febcc95a7b4f2c43986edee53e3bac24f15bef4cb68f82b102",
+      "0240e139cca333e2a46a2f4db7c8e6c9d8e24527a1aed38b469842d1c0a13be4",
+      "0253bce9be2da10c146f8ada8373ee14ffa740b01478900f16d1af3d4e6cbcdc"
+    ],
+    "original_bucket_used": true
+  },
+  "elapsed_seconds": 6.276
+}

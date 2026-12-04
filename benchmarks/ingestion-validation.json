@@ -1,0 +1,42 @@
+{
+  "observed_at": "2026-12-04T04:47:32.754796+00:00",
+  "captures_by_source": {
+    "integration-test": 3,
+    "commoncrawl_warc": 22065,
+    "import": 60,
+    "firecrawl": 2
+  },
+  "job": {
+    "state": "retry",
+    "phase": "failed",
+    "attempts": 6,
+    "progress": {
+      "raw_key": "raw/warc/33e2e1994f156200aebd3f05873b2b54ed0563d322c9161a71fb0864bca0b84f.warc.gz",
+      "raw_bytes": 928851837,
+      "raw_sha256": "33e2e1994f156200aebd3f05873b2b54ed0563d322c9161a71fb0864bca0b84f",
+      "last_record": 69051,
+      "last_failure": {
+        "error": "DeadlockDetected",
+        "report": null,
+        "attempts": 5,
+        "failed_at": "2026-12-03T20:33:26.379484-08:00",
+        "max_attempts": 5
+      },
+      "retry_history": [
+        {
+          "error": "DeadlockDetected",
+          "report": null,
+          "attempts": 5,
+          "failed_at": "2026-12-03T20:33:26.379484-08:00",
+          "max_attempts": 5
+        }
+      ],
+      "restored_bytes": 928851837,
+      "downloaded_bytes": 928851837,
+      "imported_this_attempt": 22031
+    },
+    "report": null,
+    "error": "OverflowError"
+  },
+  "status": "local integration; external deployment and broad corpus coverage remain incomplete"
+}

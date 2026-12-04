@@ -1,0 +1,83 @@
+name: open-timemachine
+x-app: &app
+  build: .
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql://otm:${POSTGRES_PASSWORD:?Run scripts/configure_deployment.py}@postgres:5432/otm
+    SOLR_URL: http://solr:8983/solr/timemachine
+    S3_ENDPOINT_URL: http://seaweed:8333
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp:size=3g,mode=1777
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  depends_on:
+    postgres:
+      condition: service_healthy
+    solr:
+      condition: service_healthy
+    seaweed:
+      condition: service_started
+services:
+  postgres:
+    image: postgres:16.16-bookworm
+    environment:
+      POSTGRES_USER: otm
+      POSTGRES_DB: otm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/configure_deployment.py}
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U otm -d otm"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+  solr:
+    image: solr:9.11.0-slim
+    command: [solr-precreate, timemachine]
+    environment:
+      SOLR_HEAP: 2g
+    volumes: [solr:/var/solr]
+    healthcheck:
+      test: [CMD-SHELL, "curl -fsS http://localhost:8983/solr/timemachine/admin/ping >/dev/null"]
+      interval: 10s
+      retries: 30
+    restart: unless-stopped
+  seaweed:
+    image: chrislusf/seaweedfs:4.56
+    command: [server, -dir=/data, -ip=seaweed, -ip.bind=0.0.0.0, -s3, -s3.config=/etc/seaweed/s3.json, -volume.max=8]
+    volumes:
+      - seaweed:/data
+      - ./deploy/secrets/s3.json:/etc/seaweed/s3.json:ro
+    restart: unless-stopped
+  init:
+    <<: *app
+    command: [python, -m, open_timemachine.manage, init]
+    restart: "no"
+  api:
+    <<: *app
+    ports: ["127.0.0.1:18000:8000"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/live',timeout=3)"]
+      interval: 10s
+      retries: 3
+  worker:
+    <<: *app
+    command: [python, -m, open_timemachine.worker]
+    stop_grace_period: 5m
+    depends_on:
+      init:
+        condition: service_completed_successfully
+  indexer:
+    <<: *app
+    command: [python, -m, open_timemachine.worker, --index-only]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+volumes:
+  postgres:
+  solr:
+  seaweed:

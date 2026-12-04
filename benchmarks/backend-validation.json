@@ -1,0 +1,62 @@
+{
+  "observed_at": "2026-12-04T04:34:09.168068+00:00",
+  "scope": "local real-service integration, ingestion still in progress; not production certification",
+  "coverage": {
+    "captures": 4375,
+    "urls": 4341,
+    "oldest_capture_us": 1577836800000000,
+    "newest_capture_us": 1796358722468228,
+    "pending_index_urls": 0,
+    "oldest_pending_index_at": null,
+    "engine": "solr-interval-bm25-title3-v1",
+    "ranking_warning": "Solr BM25 uses shared corpus statistics, including later captures. Content is cutoff-validated; rankings are not certified free of future corpus influence or reproducible across index updates."
+  },
+  "query": "software",
+  "as_of": "2025-12-01",
+  "archived_fetch_checks": [
+    {
+      "id": "6dc9f0b7c9475c1babdc18a79bdd234ed191e001452ce80366e54ed6e9158f73",
+      "url": "https://appwiki.checkpoint.com/appwikisdb/public.htm?oem=60234190",
+      "captured_at": "2025-11-06T21:17:43.000000Z",
+      "source": "commoncrawl_warc",
+      "sha256_verified": true
+    },
+    {
+      "id": "9e8512b8be5fdf30c01058b2da39bb5a48465294b3ce74b31882c989da50d1d0",
+      "url": "https://ceinor.com/erp-genes/erp-talleres-mecanicos-canarias/",
+      "captured_at": "2025-11-06T20:31:02.000000Z",
+      "source": "commoncrawl_warc",
+      "sha256_verified": true
+    },
+    {
+      "id": "2bd23454c8ba79ce4e1a2a32396c9ccdb1141d911168b998a348b5f3515902d4",
+      "url": "http://weirdpals.unrealsoftware.de/files_show.php?file=11328",
+      "captured_at": "2025-11-06T21:43:06.000000Z",
+      "source": "commoncrawl_warc",
+      "sha256_verified": true
+    },
+    {
+      "id": "798d7e71e56eb0dbf386ff5cd6c58d22e899af35918c2439165609749e3d2337",
+      "url": "https://brightestbio.com/software/",
+      "captured_at": "2025-11-06T21:22:27.000000Z",
+      "source": "commoncrawl_warc",
+      "sha256_verified": true
+    },
+    {
+      "id": "9e45e3375e59dd08fef89967ae012eeb81bd9f33dff9c2cbe6a5dfa5e3074a42",
+      "url": "http://www.satoripublishing.com/LS/LOTTERIES/n220.html",
+      "captured_at": "2025-11-06T21:13:01.000000Z",
+      "source": "commoncrawl_warc",
+      "sha256_verified": true
+    }
+  ],
+  "firecrawl": "official Local0.1.1 real SDK scrape stored; cloud fallback disabled",
+  "pending_release_gates": [
+    "external hosting and storage capacity",
+    "full corpus ingestion",
+    "HA and restore drills",
+    "sustained load tests",
+    "TLS ingress and public rate limits",
+    "browser rendering coverage"
+  ]
+}

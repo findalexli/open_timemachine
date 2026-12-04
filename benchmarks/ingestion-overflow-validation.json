@@ -1,0 +1,29 @@
+{
+  "format": "open-timemachine-cc-overflow-regression-v1",
+  "status": "passed",
+  "raw_archive_sha256": "33e2e1994f156200aebd3f05873b2b54ed0563d322c9161a71fb0864bca0b84f",
+  "record": 69054,
+  "compressed_offset": 913640310,
+  "compressed_length": 14053,
+  "compressed_record_sha256": "a0c4273c98f0877b584fd0e486f420dfdc5a128465cc2564a8987abe84ce3828",
+  "original_error": "OverflowError: date value out of range",
+  "offending_metadata": {
+    "name": "datePublished",
+    "value": "0001-01-01T00:00:00+02:00"
+  },
+  "captured_at": "2025-11-06T21:25:09Z",
+  "published_at": null,
+  "text_characters": 4618,
+  "extracted_text_sha256": "e154cda7a6ff4d1c959faa165872c15ebc75cf9aa444fb398fae373dd581e86c",
+  "fix": "UTC normalization outside supported year range raises ValueError; invalid publication metadata is omitted; invalid capture timestamps are rejected.",
+  "remaining_shard_validation": {
+    "start_record": 69054,
+    "records": 1244,
+    "valid_captures": 399,
+    "skipped": 834,
+    "validation_rejections": 11,
+    "unexpected_errors": [],
+    "database_or_object_writes": false,
+    "last_record": 70297
+  }
+}

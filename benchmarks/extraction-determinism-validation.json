@@ -1,0 +1,53 @@
+{
+  "format": "open-timemachine-extraction-determinism-v1",
+  "status": "passed",
+  "extractor": "open_timemachine-html-v3-explicit-web-encoding",
+  "old_detector_module": "charset_normalizer",
+  "existing_captures_modified": false,
+  "cause_record18": "Optional charset_normalizer installation changed BeautifulSoup byte decoding; disabling detector exactly reproduced stored v1 title and text hashes. Archived HTTP charset Big5 was previously ignored.",
+  "cause_records54_102": "Intentional v1 to v2 NUL-to-U+FFFD replacement changed extracted text while raw payload hashes remained identical.",
+  "records": [
+    {
+      "record": 18,
+      "same_raw_payload_as_original": true,
+      "raw_record_sha256": "2505a3d73624095546bead185323a55346f8ae5d610a90908fc7d24b76675e4c",
+      "original_extractor": "open_timemachine-html-v1",
+      "original_text_sha256": "20bbdef72ed0049ae5717697181acc4900ad49241a4c41abe4685af153178f9c",
+      "v3_text_sha256": "cb10035cbb2df6ef5173e75ef4e5fd8ee0961d817189997354496917b5f011b6",
+      "v3_title_sha256": "304ed6d9656c98e0bca33068e2dd0372f394b0b29749163526d7b17865512c46",
+      "v3_text_characters": 6898,
+      "decoded_encoding": "big5",
+      "with_detector_extraction_sha256": "f734245982965d8140c84280f00877ec9f5e089c94d89d65e22dc9b5ff1d500c",
+      "without_detector_extraction_sha256": "f734245982965d8140c84280f00877ec9f5e089c94d89d65e22dc9b5ff1d500c",
+      "detector_independent": true
+    },
+    {
+      "record": 54,
+      "same_raw_payload_as_original": true,
+      "raw_record_sha256": "227e7a7b8fedeb4eee56c10298ad2ecd1ef3f4d309386ac599aa9c084042a6ec",
+      "original_extractor": "open_timemachine-html-v1",
+      "original_text_sha256": "cc08c6c06e59a944647fed913d01fde7f0bc2dc8a53524b6046c3f4bbed9199a",
+      "v3_text_sha256": "8c502878084ebf1d1d4d5fdbfbc362fdaa39575f26614f96fc7af3431771bcc8",
+      "v3_title_sha256": "7c74f3bf7dcfb354db208af8e8f0bce9ca6f7a7239fea62ae1b47719283eae89",
+      "v3_text_characters": 2586,
+      "decoded_encoding": "utf-8",
+      "with_detector_extraction_sha256": "dc214855b2b5c3060a32db8532164445c3a9aea15470af57cd603b17125ab784",
+      "without_detector_extraction_sha256": "dc214855b2b5c3060a32db8532164445c3a9aea15470af57cd603b17125ab784",
+      "detector_independent": true
+    },
+    {
+      "record": 102,
+      "same_raw_payload_as_original": true,
+      "raw_record_sha256": "d49eeed4d3b637e47742ff5d1f702b9e68d03e0be06a52feb7c1d578a56b0ce5",
+      "original_extractor": "open_timemachine-html-v1",
+      "original_text_sha256": "008857666fec6569adb7156f26685ad9cdbbfe1726c5fa68be1d35a6cb789c7c",
+      "v3_text_sha256": "394e3198870d31e852fe5f27a137a8a85478e82e70db477dfc98c56bda62f99a",
+      "v3_title_sha256": "0e63c017c5f064590b7c669b4e8db7de861f070da2be4c76d95e6cb60ee06bd2",
+      "v3_text_characters": 3689,
+      "decoded_encoding": "utf-8",
+      "with_detector_extraction_sha256": "ee6b6b5d4ec7399094a54597638eb5557d496b3634f8ad73e5c342358eed3dc9",
+      "without_detector_extraction_sha256": "ee6b6b5d4ec7399094a54597638eb5557d496b3634f8ad73e5c342358eed3dc9",
+      "detector_independent": true
+    }
+  ]
+}

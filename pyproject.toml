@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "open_timemachine"
+version = "0.2.0"
+description = "Auditable point-in-time search over frozen web archives"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.30,<1",
+    "httpx>=0.27,<1",
+    "warcio>=1.7.5,<2",
+    "beautifulsoup4>=4.12,<5",
+    "psycopg[binary,pool]>=3.2,<4",
+    "boto3>=1.35,<2",
+    "prometheus-client>=0.21,<1",
+    "tenacity>=9,<10",
+    "webencodings==0.5.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff>=0.9,<1"]
+crawl = [
+    "firecrawl-py>=4.60.0",
+]
+
+[project.scripts]
+open_timemachine = "open_timemachine.cli:main"
+open_timemachine_admin = "open_timemachine.manage:main"
+open_timemachine_worker = "open_timemachine.worker:main"
+open_timemachine_collect = "open_timemachine.collect:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/open_timemachine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

@@ -1,0 +1,90 @@
+# open_timemachine
+
+A hostable historical web search and fetch service assembled from **Apache Solr/Lucene, PostgreSQL, SeaweedFS/S3 and warcio**. Common Crawl supplies historical WARC captures. The application implements temporal version selection, archive provenance, API access and ingestion/index delivery.
+
+The production-service path is `open_timemachine.service`, not the earlier SQLite reference CLI. It is under active integration testing. **No claim of production readiness or coverage of most of the internet is made.** Current coverage is measured by `/coverage`; installing software does not install a web corpus.
+
+## Run the stack
+
+Requires Docker Engine with Compose v2. Generate private credentials, build the services, then start the API, workers and their dependencies:
+
+```bash
+python3 scripts/configure_deployment.py
+docker compose up --build -d --wait api worker indexer
+```
+
+The API is bound to `127.0.0.1:18000`. Storage and search ports are not published. `.env` contains separate read/admin API keys; keep it and `deploy/secrets/` private. Put a TLS ingress with request rate limits in front before exposing the service remotely.
+
+```bash
+# Set API_KEY from your private environment; do not put it into source control.
+curl http://localhost:18000/search -H "X-API-Key: $API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"central bank rates","as_of":"2025-11-01T00:00:00Z","k":5}'
+curl http://localhost:18000/fetch -H "X-API-Key: $API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"url":"https://example.org/article","as_of":"2025-11-01T00:00:00Z"}'
+```
+
+Search and fetch use the latest available capture at or before the cutoff. Missing captures return 404; fetching never silently falls back to today's site. Date-only inputs mean midnight UTC. Search selects validity intervals before matching, and validates results against PostgreSQL to suppress stale versions during index lag.
+
+## Load historical pages
+
+Download a Common Crawl `warc.paths.gz` manifest for the desired crawl from [Common Crawl](https://commoncrawl.org/get-started). Enqueue exact object paths; each standard shard can be around a gigabyte compressed and expands substantially during indexing.
+
+```bash
+curl http://localhost:18000/admin/ingest -H "X-API-Key: $ADMIN_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"warc_path":"crawl-data/CC-MAIN-2025-47/segments/1762439342185.16/warc/CC-MAIN-20251106200718-20251106230718-00000.warc.gz"}'
+```
+
+Poll `/admin/jobs/{id}` with the admin key. A durable PostgreSQL queue handles leases, retries and crashed workers. Raw WARC bytes are saved to S3 and hashed before page ingestion. A separate transactional outbox publishes captures to Solr; the indexer retries interrupted publication. Query responses expose indexing lag and truncation. Jobs with rejected records report their partial import explicitly.
+
+For bulk operation, mount a manifest into an admin container and use `python -m open_timemachine.manage enqueue-manifest PATH --limit N`. `N` is intentionally required: do not enqueue an entire crawl without storage, compute and transfer planning.
+
+## Operations
+
+- `/health/live`: process liveness; `/health/ready`: authenticated dependency checks.
+- `/coverage`: authenticated capture count, unique URLs, date range and indexing backlog.
+- `/metrics`: admin-authenticated Prometheus request metrics.
+- `/openapi.json`: authenticated API schema.
+- `python -m open_timemachine.manage init`: explicit schema/bucket/index initialization.
+- Scale ingestion workers separately from indexers; all workers share the durable queue and outbox.
+- Persist all three storage volumes. Back up PostgreSQL and S3 together; Solr is rebuildable from their captures. Recovery, HA, migrations, sustained-load and external deployment validation remain release gates.
+
+The Compose file is a **single-host deployment topology**, not an HA cluster. For larger operation, use managed/replicated PostgreSQL, durable object storage, and SolrCloud. The app configuration uses standard service endpoints so these can be replaced independently.
+
+## Reuse instead of rebuilding
+
+The collector uses Firecrawl's official SDK to add current pages; real self-hosted collection was tested with Firecrawl Local. It does not manufacture historical capture evidence. Historical requests use archived content. See [Firecrawl setup and verification](deploy/firecrawl/README.md) and [OSS landscape](docs/open-source-landscape.md). The custom code is concerned with temporal selection and connecting storage/search/ingestion; we do not implement a search engine, WARC parser or browser crawler.
+
+Solr BM25 uses shared index statistics. Returned page bytes are cutoff-validated, but ranking is **not certified hindsight-free** and changes as the index evolves. This limitation is explicit in API responses. The older frozen SQLite reference engine provides cutoff-local statistics for small research corpora; see [reference implementation](docs/reference-engine.md). Neither approach currently establishes a commercial benchmark win.
+
+## Development and verification
+
+```bash
+uv sync --extra dev
+uv run pytest -q
+uv run ruff check .
+```
+
+For environments without Docker, `scripts/integration_stack.sh` installs isolated native test services under ignored `data/runtime/`; see [integration environment](docs/integration-environment.md). It is a testing facility, not a production supervisor. CI also builds the Compose stack and tests real storage, backfills, indexing and authenticated HTTP fetch.
+
+Source is Apache-2.0. External OSS services and archived content retain their own licenses; no archive-content redistribution rights are implied.
+
+### Collect new pages with Firecrawl
+
+Reuse a self-hosted Firecrawl deployment via its official SDK:
+
+```bash
+# FIRECRAWL_URL points at your own deployment; no cloud API calls are used.
+export FIRECRAWL_URL=http://127.0.0.1:3002
+uv run --extra crawl python -m open_timemachine.collect https://example.org/
+```
+
+The command uses the same PostgreSQL/S3 configuration as the service. It stores the Firecrawl response, Markdown and capture provenance. Capture time is when the response is received; there is deliberately no `--as-of` override. It cannot turn today's page into yesterday's evidence. When using Firecrawl Local, set `FIRECRAWL_CLOUD=off` to disable its cloud fallback. Historical `/fetch` never calls this collector.
+
+Current ingestion limits: captures larger than 8 MiB extracted text, URLs longer than 2,000 UTF-8 bytes, malformed metadata, truncated WARC responses and unsupported MIME types are not fully ingested. Skips/rejections are reported; raw WARC is retained. Extractor v3 uses explicit web encoding rules and replaces invalid NUL/surrogate characters in extracted text with U+FFFD; see [extraction and migration](docs/ingestion.md). These exclusions are coverage limitations, not silently successful records. After fixing an operational failure, an admin can retry a terminal failed job with `POST /admin/jobs/{id}/retry` or `manage retry-job ID`; attempts remain recorded.
+
+To replay a specific search citation while ingestion continues, supply the hit's `id` as `capture_id` in `/fetch`, along with the same URL and cutoff. The service validates all three before returning the immutable capture. Without `capture_id`, fetch resolves the latest eligible version known at request time.
+
+The API image runs one Uvicorn process so its Prometheus registry is complete. Scale API containers behind the ingress and scrape each replica separately; do not increase `--workers` without configuring Prometheus multiprocess collection.

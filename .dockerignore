@@ -1,0 +1,9 @@
+.git
+.venv
+data
+dist
+.env*
+__pycache__
+.pytest_cache
+.ruff_cache
+deploy/secrets/
